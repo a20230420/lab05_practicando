@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{layout/base :: head}"></th:block>
+    <title>Formulario Estudiante</title>
+</head>
+<body>
+
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<div class="container mt-4" style="max-width: 600px;">
+
+    <!--
+        Título dinámico: si id es null → "Nuevo", si tiene id → "Editar"
+        Esto funciona gracias al @ModelAttribute del controller que
+        siempre pone el objeto "estudiante" disponible en el HTML.
+    -->
+    <h2 th:text="${estudiante.id == null} ? 'Nuevo Estudiante' : 'Editar Estudiante'"></h2>
+
+    <!--
+    ══════════════════════════════════════════════════════════════
+     FORMULARIO CON @ModelAttribute
+
+     th:object="${estudiante}" → vincula el objeto del controller
+     th:action               → ruta del POST
+     method="post"           → método HTTP
+
+     Para cada campo:
+       th:field="*{campo}"
+         genera: name="campo" id="campo" value="${estudiante.campo}"
+         el value se rellena automáticamente en edición
+
+     Para mostrar errores:
+       th:classappend="${#fields.hasErrors('campo')} ? 'is-invalid'"
+         → Bootstrap agrega borde rojo si hay error
+       th:errors="*{campo}"
+         → muestra el mensaje definido en la entidad (@NotBlank, etc.)
+    ══════════════════════════════════════════════════════════════
+    -->
+    <form th:object="${estudiante}"
+          th:action="@{/estudiantes/guardar}"
+          method="post">
+
+        <!-- ID oculto: null = INSERT nuevo, con valor = UPDATE editar -->
+        <input type="hidden" th:field="*{id}">
+
+        <!-- ── String obligatorio ──────────────────────────── -->
+        <div class="mb-3">
+            <label class="form-label">Nombre *</label>
+            <input type="text" class="form-control"
+                   th:field="*{nombre}"
+                   th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid'">
+            <div class="invalid-feedback"
+                 th:if="${#fields.hasErrors('nombre')}"
+                 th:errors="*{nombre}">
+            </div>
+        </div>
+
+        <!-- ── String opcional ─────────────────────────────── -->
+        <div class="mb-3">
+            <label class="form-label">Apellido</label>
+            <input type="text" class="form-control" th:field="*{apellido}">
+        </div>
+
+        <!-- ── Select con opciones fijas ───────────────────── -->
+        <!--
+            th:field en <select> gestiona el "selected" automáticamente.
+            En edición, selecciona la opción que ya tenía el objeto.
+            ADAPTAR: cambiar opciones según el lab
+        -->
+        <div class="mb-3">
+            <label class="form-label">Estado *</label>
+            <select class="form-select"
+                    th:field="*{estado}"
+                    th:classappend="${#fields.hasErrors('estado')} ? 'is-invalid'">
+                <option value="">-- Seleccionar --</option>
+                <option value="activo">Activo</option>
+                <option value="inactivo">Inactivo</option>
+                <option value="graduado">Graduado</option>
+            </select>
+            <div class="invalid-feedback"
+                 th:if="${#fields.hasErrors('estado')}"
+                 th:errors="*{estado}">
+            </div>
+        </div>
+
+        <!-- ── Número entero ────────────────────────────────── -->
+        <!--
+            Usar type="text" (no type="number") para que Spring
+            pueda capturar el error si el usuario escribe texto.
+            El mensaje de error viene de messages.properties o
+            de la anotación @Min/@Max de la entidad.
+        -->
+        <div class="mb-3">
+            <label class="form-label">Edad</label>
+            <input type="text" class="form-control"
+                   th:field="*{edad}"
+                   th:classappend="${#fields.hasErrors('edad')} ? 'is-invalid'">
+            <div class="invalid-feedback"
+                 th:if="${#fields.hasErrors('edad')}"
+                 th:errors="*{edad}">
+            </div>
+        </div>
+
+        <!-- ── Número decimal ───────────────────────────────── -->
+        <div class="mb-3">
+            <label class="form-label">Promedio</label>
+            <input type="text" class="form-control"
+                   th:field="*{promedio}"
+                   th:classappend="${#fields.hasErrors('promedio')} ? 'is-invalid'">
+            <div class="invalid-feedback"
+                 th:if="${#fields.hasErrors('promedio')}"
+                 th:errors="*{promedio}">
+            </div>
+        </div>
+
+        <!-- ── Select con datos de BD (relación ManyToOne) ─── -->
+        <!--
+            th:field="*{curso.id}" apunta al ID del objeto relacionado.
+            th:value="${c.id}"     lo que se guarda en la FK.
+            th:text="${c.nombre}"  lo que ve el usuario.
+            En edición, th:field selecciona la opción actual solo.
+            ELIMINAR este bloque si el lab no tiene ManyToOne.
+        -->
+        <div class="mb-3">
+            <label class="form-label">Curso</label>
+            <select class="form-select" th:field="*{curso.id}">
+                <option value="">-- Sin curso --</option>
+                <option th:each="c : ${cursos}"
+                        th:value="${c.id}"
+                        th:text="${c.nombre}">
+                </option>
+            </select>
+        </div>
+
+        <!-- ── Botones ──────────────────────────────────────── -->
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Guardar</button>
+            <a th:href="@{/estudiantes}" class="btn btn-secondary">Cancelar</a>
+        </div>
+
+    </form>
+</div>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

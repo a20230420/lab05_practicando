@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{layout/base :: head}"></th:block>
+    <title>Reporte</title>
+</head>
+<body>
+
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<div class="container mt-4">
+
+    <a th:href="@{/estudiantes}" class="btn btn-secondary mb-3">← Volver</a>
+    <h2>Reporte General</h2>
+
+    <!-- ══ MÉTRICAS DEL DTO ═══════════════════════════════════
+         Los datos vienen del ReporteDTO que mandó el controller.
+         Se accede con: ${reporte.nombreCampoDelDTO}
+
+         #numbers.formatDecimal(valor, minEnteros, decimales)
+           Ej: formatDecimal(15.5, 1, 2) → "15.50"
+           Úsalo cuando piden "mostrar con 2 cifras decimales"
+
+         ADAPTAR: cambiar filas y campos según el lab
+    ═══════════════════════════════════════════════════════════ -->
+    <table class="table table-bordered" style="max-width:400px">
+        <tr>
+            <th>Total de estudiantes</th>
+            <td th:text="${reporte.totalEstudiantes}"></td>
+        </tr>
+        <tr>
+            <th>Total activos</th>
+            <td th:text="${reporte.totalActivos}"></td>
+        </tr>
+        <tr>
+            <th>Edad máxima</th>
+            <td th:text="${reporte.edadMaxima}"></td>
+        </tr>
+        <tr>
+            <th>Edad mínima</th>
+            <td th:text="${reporte.edadMinima}"></td>
+        </tr>
+        <tr>
+            <th>Edad promedio</th>
+            <td th:text="${reporte.edadPromedio != null}
+                           ? ${#numbers.formatDecimal(reporte.edadPromedio, 1, 2)}
+                           : '—'">
+            </td>
+        </tr>
+    </table>
+
+</div>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

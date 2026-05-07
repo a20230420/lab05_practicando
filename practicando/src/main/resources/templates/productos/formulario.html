@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{layout/base :: head}"></th:block></head>
+<body>
+
+<div th:replace="~{layout/base :: navbar}"></div>
+
+<div class="container mt-4" style="max-width: 700px;">
+
+    <!--
+    ══════════════════════════════════════════════════════════════
+     TÍTULO DINÁMICO: "Nuevo" o "Editar" según modoEdicion
+    ══════════════════════════════════════════════════════════════
+    -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-pencil-square me-2" th:if="${modoEdicion}"></i>
+            <i class="bi bi-plus-square me-2"   th:unless="${modoEdicion}"></i>
+            <span th:text="${modoEdicion} ? 'Editar Producto' : 'Nuevo Producto'"></span>
+        </h2>
+        <a th:href="@{/productos}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Volver
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <!--
+            ══════════════════════════════════════════════════════
+             FORMULARIO CON @ModelAttribute
+             th:object="${producto}"  → vincula el ModelAttribute
+             th:field="*{campo}"     → genera name, id y value
+                                       (se rellena automáticamente en edición)
+             th:action="@{/ruta}"    → dónde va el POST
+            ══════════════════════════════════════════════════════
+            -->
+            <form th:object="${producto}"
+                  th:action="@{/productos/guardar}"
+                  method="post"
+                  novalidate>
+
+                <!-- ID oculto: null en creación, con valor en edición -->
+                <input type="hidden" th:field="*{id}">
+
+                <div class="row g-3">
+
+                    <!-- ── NOMBRE ──────────────────────────────────── -->
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">
+                            Nombre <span class="text-danger">*</span>
+                        </label>
+                        <!--
+                            th:classappend agrega 'is-invalid' si hay errores
+                            en el campo 'nombre' → Bootstrap muestra el borde rojo.
+                        -->
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{nombre}"
+                               th:classappend="${#fields.hasErrors('nombre')} ? 'is-invalid' : ''"
+                               placeholder="Nombre del producto">
+                        <!--
+                            th:errors="*{nombre}" imprime los mensajes de error
+                            de ese campo (definidos en la entidad con message="...")
+                        -->
+                        <div class="invalid-feedback"
+                             th:if="${#fields.hasErrors('nombre')}"
+                             th:errors="*{nombre}">
+                        </div>
+                    </div>
+
+                    <!-- ── DESCRIPCIÓN ────────────────────────────── -->
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Descripción</label>
+                        <textarea class="form-control"
+                                  th:field="*{descripcion}"
+                                  th:classappend="${#fields.hasErrors('descripcion')} ? 'is-invalid' : ''"
+                                  rows="3"
+                                  placeholder="Descripción opcional..."></textarea>
+                        <div class="invalid-feedback"
+                             th:if="${#fields.hasErrors('descripcion')}"
+                             th:errors="*{descripcion}">
+                        </div>
+                    </div>
+
+                    <!-- ── VERSIÓN ─────────────────────────────────── -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Versión</label>
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{version}"
+                               th:classappend="${#fields.hasErrors('version')} ? 'is-invalid' : ''"
+                               placeholder="v1.0">
+                        <div class="invalid-feedback"
+                             th:if="${#fields.hasErrors('version')}"
+                             th:errors="*{version}">
+                        </div>
+                    </div>
+
+                    <!-- ── PRECIO (campo numérico BigDecimal) ────────── -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Precio (S/.)</label>
+                        <!--
+                            IMPORTANTE: usar type="text" en campos BigDecimal/Integer
+                            para que @InitBinder pueda capturar el texto antes
+                            de que Spring intente convertirlo.
+                        -->
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{precio}"
+                               th:classappend="${#fields.hasErrors('precio')} ? 'is-invalid' : ''"
+                               placeholder="0.00">
+                        <div class="invalid-feedback"
+                             th:if="${#fields.hasErrors('precio')}"
+                             th:errors="*{precio}">
+                        </div>
+                    </div>
+
+                    <!-- ── STOCK (campo numérico Integer) ────────────── -->
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Stock</label>
+                        <input type="text"
+                               class="form-control"
+                               th:field="*{stock}"
+                               th:classappend="${#fields.hasErrors('stock')} ? 'is-invalid' : ''"
+                               placeholder="0">
+                        <div class="invalid-feedback"
+                             th:if="${#fields.hasErrors('stock')}"
+                             th:errors="*{stock}">
+                        </div>
+                    </div>
+
+                    <!-- ── ESTADO (select con opciones fijas) ────────── -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">
+                            Estado <span class="text-danger">*</span>
+                        </label>
+                        <!--
+                            th:field en <select> gestiona el "selected" automáticamente
+                            al cargar datos en edición.
+                        -->
+                        <select class="form-select"
+                                th:field="*{estado}"
+                                th:classappend="${#fields.hasErrors('estado')} ? 'is-invalid' : ''">
+                            <option value="">-- Seleccionar estado --</option>
+                            <option value="activo">Activo</option>
+                            <option value="inactivo">Inactivo</option>
+                            <option value="deprecado">Deprecado</option>
+                        </select>
+                        <div class="invalid-feedback"
+                             th:if="${#fields.hasErrors('estado')}"
+                             th:errors="*{estado}">
+                        </div>
+                    </div>
+
+                    <!-- ── CATEGORÍA (select con datos de BD, @ManyToOne) ─ -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Categoría</label>
+                        <!--
+                            Para @ManyToOne el th:field apunta al ID del objeto:
+                              th:field="*{categoria.id}"
+                            th:selected no es necesario: th:field lo maneja.
+                        -->
+                        <select class="form-select" th:field="*{categoria.id}">
+                            <option value="">-- Sin categoría --</option>
+                            <!--
+                                th:each itera la lista ${categorias} del Model.
+                                th:value   → lo que se guarda (la FK)
+                                th:text    → lo que ve el usuario
+                                th:selected → NO es necesario con th:field, se maneja solo
+                            -->
+                            <option th:each="cat : ${categorias}"
+                                    th:value="${cat.id}"
+                                    th:text="${cat.nombre}">
+                            </option>
+                        </select>
+                    </div>
+
+                </div><!-- end row -->
+
+                <!-- ── BOTONES ─────────────────────────────────────────── -->
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-floppy-fill me-1"></i>
+                        <span th:text="${modoEdicion} ? 'Actualizar' : 'Registrar'"></span>
+                    </button>
+                    <a th:href="@{/productos}" class="btn btn-outline-secondary px-4">
+                        <i class="bi bi-x-lg me-1"></i> Cancelar
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<div th:replace="~{layout/base :: footer}"></div>
+</body>
+</html>

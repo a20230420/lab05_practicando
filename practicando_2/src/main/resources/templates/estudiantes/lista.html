@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!--
+        th:replace inserta el fragmento "head" de layout/base.html
+        Así no repites los <link> de Bootstrap en cada página.
+        La sintaxis es: ~{archivo :: nombreFragmento}
+    -->
+    <th:block th:replace="~{layout/base :: head}"></th:block>
+    <title>Estudiantes</title>
+</head>
+<body>
+
+<!-- Fragmento navbar -->
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<div class="container mt-4">
+
+    <h2>Lista de Estudiantes</h2>
+
+    <!-- Fragmento alertas (exito / error flash) -->
+    <div th:replace="~{layout/base :: alertas}"></div>
+
+    <!-- ══ BUSCADOR ═══════════════════════════════════════════
+         GET /estudiantes?criterio=nombre&valor=Juan
+         ADAPTAR: agregar/quitar opciones en el <select>
+    ═══════════════════════════════════════════════════════════ -->
+    <form th:action="@{/estudiantes}" method="get" class="row g-2 mb-3">
+        <div class="col-auto">
+            <select name="criterio" class="form-select">
+                <option value="">-- Criterio --</option>
+                <option value="nombre" th:selected="${criterio == 'nombre'}">Nombre</option>
+                <option value="estado" th:selected="${criterio == 'estado'}">Estado</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <input type="text" name="valor" class="form-control"
+                   placeholder="Buscar..." th:value="${valor}">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Buscar</button>
+            <a th:href="@{/estudiantes}" class="btn btn-secondary">Limpiar</a>
+        </div>
+    </form>
+
+    <a th:href="@{/estudiantes/nuevo}" class="btn btn-success mb-3">+ Nuevo</a>
+
+    <!-- ══ TABLA ══════════════════════════════════════════════
+         th:each="obj, stat : ${lista}"
+           obj  → el objeto de cada fila
+           stat → información extra (stat.count, stat.index)
+         ADAPTAR: cambiar columnas y th:text según el lab
+    ═══════════════════════════════════════════════════════════ -->
+    <table class="table table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>Nombre</th>
+                <th>Apellido</th>
+                <th>Estado</th>
+                <th>Edad</th>
+                <th>Promedio</th>
+                <th>Curso</th>
+                <th>Fecha Registro</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="est, stat : ${lista}">
+                <td th:text="${stat.count}"></td>
+                <td th:text="${est.nombre}"></td>
+                <td th:text="${est.apellido}"></td>
+                <td th:text="${est.estado}"></td>
+                <td th:text="${est.edad}"></td>
+
+                <!-- Número decimal con 2 cifras -->
+                <td th:text="${est.promedio != null}
+                              ? ${#numbers.formatDecimal(est.promedio, 1, 2)}
+                              : '—'">
+                </td>
+
+                <!-- Campo de relación: objeto.campoRelacionado.atributo -->
+                <!-- ELIMINAR si no hay relación ManyToOne -->
+                <td th:text="${est.curso != null} ? ${est.curso.nombre} : '—'"></td>
+
+                <!-- Fecha con formato legible -->
+                <td th:text="${est.fechaRegistro != null}
+                              ? ${#temporals.format(est.fechaRegistro, 'dd/MM/yyyy')}
+                              : '—'">
+                </td>
+
+                <td>
+                    <a th:href="@{/estudiantes/{id}(id=${est.id})}"
+                       class="btn btn-sm btn-info">Ver</a>
+                    <a th:href="@{/estudiantes/editar/{id}(id=${est.id})}"
+                       class="btn btn-sm btn-warning">Editar</a>
+                </td>
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(lista)}">
+                <td colspan="9" class="text-center">No hay estudiantes.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a th:href="@{/estudiantes/reporte}" class="btn btn-outline-dark">Ver Reporte</a>
+</div>
+
+<!-- Fragmento footer -->
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>

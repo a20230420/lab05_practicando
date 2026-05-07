@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{layout/base :: head}"></th:block>
+</head>
+<body>
+
+<div th:replace="~{layout/base :: navbar}"></div>
+
+<div class="container mt-4">
+
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <a th:href="@{/productos}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+        <h2 class="mb-0">
+            <i class="bi bi-eye me-2"></i>Detalle del Producto
+        </h2>
+    </div>
+
+    <!--
+    ══════════════════════════════════════════════════════════════
+     CABECERA DE DETALLE — Lab 4 Ejercicio 2
+     Muestra los datos principales de la entidad.
+    ══════════════════════════════════════════════════════════════
+    -->
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white fw-bold">
+            Información del Producto
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <p class="mb-1 text-muted small">Nombre</p>
+                    <p class="fw-semibold" th:text="${producto.nombre}"></p>
+                </div>
+                <div class="col-md-3">
+                    <p class="mb-1 text-muted small">Versión</p>
+                    <p th:text="${producto.version ?: '—'}"></p>
+                </div>
+                <div class="col-md-3">
+                    <p class="mb-1 text-muted small">Estado</p>
+                    <span class="badge"
+                          th:classappend="${producto.estado == 'activo'} ? 'bg-success' : 'bg-secondary'"
+                          th:text="${producto.estado}">
+                    </span>
+                </div>
+                <div class="col-md-6">
+                    <p class="mb-1 text-muted small">Categoría</p>
+                    <p th:text="${producto.categoria != null} ? ${producto.categoria.nombre} : '—'"></p>
+                </div>
+                <div class="col-md-3">
+                    <p class="mb-1 text-muted small">Precio</p>
+                    <p th:text="${producto.precio != null} ? 'S/. ' + ${#numbers.formatDecimal(producto.precio,1,2)} : '—'"></p>
+                </div>
+                <div class="col-md-3">
+                    <p class="mb-1 text-muted small">Fecha Registro</p>
+                    <p th:text="${producto.fechaRegistro != null} ? ${#temporals.format(producto.fechaRegistro,'dd/MM/yyyy')} : '—'"></p>
+                </div>
+            </div>
+            <!-- Botón editar -->
+            <div class="mt-3">
+                <a th:href="@{/productos/editar/{id}(id=${producto.id})}"
+                   class="btn btn-warning btn-sm">
+                    <i class="bi bi-pencil me-1"></i> Editar
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!--
+    ══════════════════════════════════════════════════════════════
+     FILTRO DE SUB-ELEMENTOS — Lab 4 Ejercicio 2
+     Botones que agregan ?filtro=VALOR a la URL actual.
+     El controller lee el parámetro y filtra la lista.
+    ══════════════════════════════════════════════════════════════
+    -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-bold">Sub-elementos relacionados</span>
+            <div class="btn-group btn-group-sm">
+                <!-- "Mostrar todos" → limpiar el filtro (sin parámetro) -->
+                <a th:href="@{/productos/{id}(id=${producto.id})}"
+                   class="btn"
+                   th:classappend="${filtroActual == null} ? 'btn-dark' : 'btn-outline-dark'">
+                    Todos
+                </a>
+                <!-- Cada botón agrega ?filtro=VALOR -->
+                <a th:href="@{/productos/{id}(id=${producto.id}, filtro='activo')}"
+                   class="btn"
+                   th:classappend="${filtroActual == 'activo'} ? 'btn-success' : 'btn-outline-success'">
+                    Activos
+                </a>
+                <a th:href="@{/productos/{id}(id=${producto.id}, filtro='inactivo')}"
+                   class="btn"
+                   th:classappend="${filtroActual == 'inactivo'} ? 'btn-secondary' : 'btn-outline-secondary'">
+                    Inactivos
+                </a>
+                <!-- Agrega más filtros según lo que pida el lab (ej: GET, POST, PUT, DELETE) -->
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nombre</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="rel, i : ${relacionados}">
+                        <td th:text="${i.count}"></td>
+                        <td th:text="${rel.nombre}"></td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${rel.estado == 'activo'} ? 'bg-success' : 'bg-secondary'"
+                                  th:text="${rel.estado}">
+                            </span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(relacionados)}">
+                        <td colspan="3" class="text-center text-muted py-3">
+                            No hay elementos relacionados.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<div th:replace="~{layout/base :: footer}"></div>
+</body>
+</html>

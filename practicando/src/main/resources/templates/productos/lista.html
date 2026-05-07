@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{layout/base :: head}"></th:block></head>
+<body>
+
+<!-- Navbar (fragmento reutilizable) -->
+<div th:replace="~{layout/base :: navbar}"></div>
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2><i class="bi bi-box-seam me-2"></i>Productos</h2>
+        <a th:href="@{/productos/nuevo}" class="btn btn-success">
+            <i class="bi bi-plus-lg me-1"></i> Nuevo Producto
+        </a>
+    </div>
+
+    <!-- Alertas flash (éxito / error) -->
+    <div th:replace="~{layout/base :: alertas}"></div>
+
+    <!--
+    ══════════════════════════════════════════════════════════════
+     BUSCADOR CON FILTROS — Lab 2 Pregunta 3
+     Los parámetros se envían como: ?criterio=nombre&valor=texto
+     "Limpiar" simplemente va a la ruta sin parámetros.
+    ══════════════════════════════════════════════════════════════
+    -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form th:action="@{/productos}" method="get" class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Criterio de búsqueda</label>
+                    <select name="criterio" class="form-select">
+                        <option value="">-- Seleccionar --</option>
+                        <!--
+                            th:selected compara el valor actual del campo
+                            con el criterio guardado en el Model.
+                        -->
+                        <option value="nombre"      th:selected="${criterio == 'nombre'}">Nombre</option>
+                        <option value="estado"      th:selected="${criterio == 'estado'}">Estado</option>
+                        <option value="descripcion" th:selected="${criterio == 'descripcion'}">Descripción</option>
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label fw-semibold">Valor</label>
+                    <input type="text" name="valor" class="form-control"
+                           placeholder="Ingresa el valor..." th:value="${valor}">
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+                    <!-- Limpiar = ir a la ruta sin parámetros -->
+                    <a th:href="@{/productos}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-x-lg"></i> Limpiar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!--
+    ══════════════════════════════════════════════════════════════
+     TABLA DE LISTADO
+     iterStat.count → número correlativo desde 1
+     iterStat.index → índice desde 0
+    ══════════════════════════════════════════════════════════════
+    -->
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover table-bordered mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nombre</th>
+                        <th>Versión</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Estado</th>
+                        <th>Categoría</th>
+                        <th>Fecha Registro</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="prod, iterStat : ${lista}">
+                        <td th:text="${iterStat.count}"></td>
+                        <td th:text="${prod.nombre}"></td>
+                        <td th:text="${prod.version}"></td>
+                        <td th:text="${prod.precio != null} ? 'S/. ' + ${#numbers.formatDecimal(prod.precio, 1, 2)} : '-'"></td>
+                        <td th:text="${prod.stock}"></td>
+
+                        <!-- Estado con badge de color -->
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${prod.estado == 'activo'}    ? 'bg-success' :
+                                                  (${prod.estado == 'inactivo'} ? 'bg-secondary' : 'bg-danger')"
+                                  th:text="${prod.estado}">
+                            </span>
+                        </td>
+
+                        <!-- Campo de relación @ManyToOne: acceder al atributo del objeto relacionado -->
+                        <td th:text="${prod.categoria != null} ? ${prod.categoria.nombre} : '—'"></td>
+
+                        <!-- Fecha formateada con utilidad de Thymeleaf -->
+                        <td th:text="${prod.fechaRegistro != null} ? ${#temporals.format(prod.fechaRegistro, 'dd/MM/yyyy')} : '—'"></td>
+
+                        <!-- Botones de acción -->
+                        <td class="text-nowrap">
+                            <!-- Ver detalle -->
+                            <a th:href="@{/productos/{id}(id=${prod.id})}"
+                               class="btn btn-sm btn-info text-white" title="Ver detalle">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <!-- Editar -->
+                            <a th:href="@{/productos/editar/{id}(id=${prod.id})}"
+                               class="btn btn-sm btn-warning" title="Editar">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        </td>
+                    </tr>
+
+                    <!-- Fila cuando no hay resultados -->
+                    <tr th:if="${#lists.isEmpty(lista)}">
+                        <td colspan="9" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox fs-4 d-block mb-2"></i>
+                            No se encontraron productos.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer text-muted">
+            Total: <strong th:text="${#lists.size(lista)}">0</strong> producto(s)
+        </div>
+    </div>
+
+    <!-- Enlace al reporte -->
+    <div class="mt-3">
+        <a th:href="@{/productos/reporte}" class="btn btn-outline-dark">
+            <i class="bi bi-bar-chart-fill me-1"></i> Ver Reporte
+        </a>
+    </div>
+
+</div>
+
+<div th:replace="~{layout/base :: footer}"></div>
+</body>
+</html>

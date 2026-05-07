@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{layout/base :: head}"></th:block></head>
+<body>
+
+<div th:replace="~{layout/base :: navbar}"></div>
+
+<div class="container mt-4" style="max-width: 800px;">
+
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <a th:href="@{/productos}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+        <h2 class="mb-0">
+            <i class="bi bi-bar-chart-fill me-2"></i>Reporte General
+        </h2>
+    </div>
+
+    <!--
+    ══════════════════════════════════════════════════════════════
+     TARJETAS DE MÉTRICAS — Lab 2 Pregunta 6
+     Cada dato viene del DTO (reporte.stockMaximo, etc.)
+     Los valores se formatean con #numbers.formatDecimal
+    ══════════════════════════════════════════════════════════════
+    -->
+    <div class="row g-4">
+
+        <!-- Total de registros -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="display-6 fw-bold text-primary"
+                         th:text="${reporte.totalProductos}">0</div>
+                    <p class="text-muted mt-1 mb-0">Total de Productos</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total activos -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="display-6 fw-bold text-success"
+                         th:text="${reporte.totalActivos}">0</div>
+                    <p class="text-muted mt-1 mb-0">Productos Activos</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock máximo -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="display-6 fw-bold text-dark"
+                         th:text="${reporte.stockMaximo}">0</div>
+                    <p class="text-muted mt-1 mb-0">Stock Máximo</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock mínimo -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="display-6 fw-bold text-dark"
+                         th:text="${reporte.stockMinimo}">0</div>
+                    <p class="text-muted mt-1 mb-0">Stock Mínimo</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock promedio — con 2 decimales -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <!--
+                        #numbers.formatDecimal(valor, minEnteros, decimales)
+                        Ej: #numbers.formatDecimal(12.5, 1, 2) → "12.50"
+                    -->
+                    <div class="display-6 fw-bold text-dark"
+                         th:text="${reporte.stockPromedio != null}
+                                   ? ${#numbers.formatDecimal(reporte.stockPromedio, 1, 2)}
+                                   : '—'">
+                    </div>
+                    <p class="text-muted mt-1 mb-0">Stock Promedio</p>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- end row -->
+
+</div>
+
+<div th:replace="~{layout/base :: footer}"></div>
+</body>
+</html>

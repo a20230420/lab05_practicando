@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{layout/base :: head}"></th:block>
+    <title>Detalle Estudiante</title>
+</head>
+<body>
+
+<nav th:replace="~{layout/base :: navbar}"></nav>
+
+<div class="container mt-4">
+
+    <a th:href="@{/estudiantes}" class="btn btn-secondary mb-3">← Volver</a>
+    <h2>Detalle del Estudiante</h2>
+
+    <!-- ══ DATOS DEL OBJETO ══════════════════════════════════
+         ADAPTAR: cambiar campos según el lab
+    ═══════════════════════════════════════════════════════════ -->
+    <table class="table table-bordered mb-4" style="max-width:500px">
+        <tr>
+            <th>Nombre</th>
+            <td th:text="${estudiante.nombre}"></td>
+        </tr>
+        <tr>
+            <th>Apellido</th>
+            <td th:text="${estudiante.apellido}"></td>
+        </tr>
+        <tr>
+            <th>Estado</th>
+            <td th:text="${estudiante.estado}"></td>
+        </tr>
+        <tr>
+            <th>Edad</th>
+            <td th:text="${estudiante.edad}"></td>
+        </tr>
+        <tr>
+            <th>Promedio</th>
+            <td th:text="${estudiante.promedio != null}
+                           ? ${#numbers.formatDecimal(estudiante.promedio,1,2)}
+                           : '—'">
+            </td>
+        </tr>
+        <tr>
+            <th>Curso</th>
+            <td th:text="${estudiante.curso != null} ? ${estudiante.curso.nombre} : '—'"></td>
+        </tr>
+        <tr>
+            <th>Fecha Registro</th>
+            <td th:text="${estudiante.fechaRegistro != null}
+                           ? ${#temporals.format(estudiante.fechaRegistro,'dd/MM/yyyy')}
+                           : '—'">
+            </td>
+        </tr>
+    </table>
+
+    <a th:href="@{/estudiantes/editar/{id}(id=${estudiante.id})}"
+       class="btn btn-warning mb-4">Editar</a>
+
+    <!-- ══ FILTRO DE SUB-ELEMENTOS ═══════════════════════════
+         Cada botón agrega ?filtro=VALOR a la URL.
+         El botón activo se resalta con btn-dark / btn-outline-dark.
+         ADAPTAR: cambiar los valores de filtro según el lab
+         Ej Lab 4: filtro='GET', 'POST', 'PUT', 'DELETE'
+    ═══════════════════════════════════════════════════════════ -->
+    <h4>Compañeros del mismo curso</h4>
+    <div class="mb-3">
+        <!-- "Todos" va sin parámetro -->
+        <a th:href="@{/estudiantes/{id}(id=${estudiante.id})}"
+           th:classappend="${filtroActual == null} ? 'btn-dark' : 'btn-outline-dark'"
+           class="btn btn-sm">Todos</a>
+
+        <a th:href="@{/estudiantes/{id}(id=${estudiante.id}, filtro='activo')}"
+           th:classappend="${filtroActual == 'activo'} ? 'btn-success' : 'btn-outline-success'"
+           class="btn btn-sm">Activos</a>
+
+        <a th:href="@{/estudiantes/{id}(id=${estudiante.id}, filtro='inactivo')}"
+           th:classappend="${filtroActual == 'inactivo'} ? 'btn-secondary' : 'btn-outline-secondary'"
+           class="btn btn-sm">Inactivos</a>
+    </div>
+
+    <!-- Sub-tabla con los resultados filtrados -->
+    <table class="table table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>Nombre</th>
+                <th>Estado</th>
+                <th>Edad</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="comp, i : ${companeros}">
+                <td th:text="${i.count}"></td>
+                <td th:text="${comp.nombre}"></td>
+                <td th:text="${comp.estado}"></td>
+                <td th:text="${comp.edad}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(companeros)}">
+                <td colspan="4" class="text-center">No hay compañeros.</td>
+            </tr>
+        </tbody>
+    </table>
+
+</div>
+
+<footer th:replace="~{layout/base :: footer}"></footer>
+</body>
+</html>
